@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <title>Yönetmen Ol!</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Bebas+Neue&family=Cinzel:wght@700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Lato:wght@400;700&family=Orbitron:wght@500;900&family=Rye&display=swap" rel="stylesheet">
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <style>
+    /* --- TEMA MOTORU --- */
+    :root {
+      /* Varsayılan: Klasik Sinema (Classic) 🎬 */
+      --bg-body: #1a1a1a;
+      --panel-bg: #2d2d2d;
+      --paper-bg: #f0f0f0;
+      --accent: #e50914; /* Netflix kırmızısı */
+      --text-main: #111;
+      --text-light: #eee;
+      --font-head: 'Bebas Neue', sans-serif;
+      --font-body: 'Courier Prime', monospace;
+      --border-style: solid;
+      --clapper-pattern: repeating-linear-gradient(45deg, #000 0, #000 10px, #fff 10px, #fff 20px);
+    }
+
+    /* Bilim Kurgu (Sci-Fi) 🚀 */
+    body[data-theme="scifi"] {
+      --bg-body: #050510;
+      --panel-bg: #0b0c20;
+      --paper-bg: #001525;
+      --accent: #00f3ff; /* Neon Cyan */
+      --text-main: #aab;
+      --text-light: #00f3ff;
+      --font-head: 'Orbitron', sans-serif;
+      --font-body: 'Lato', sans-serif;
+      --border-style: solid;
+      --clapper-pattern: linear-gradient(90deg, #00f3ff 0%, transparent 100%);
+    }
+
+    /* Macera (Western/Adventure) 🤠 */
+    body[data-theme="adventure"] {
+      --bg-body: #2c1e16;
+      --panel-bg: #3e2723;
+      --paper-bg: #d7ccc8; /* Eski kağıt */
+      --accent: #ff6f00;
+      --text-main: #3e2723;
+      --text-light: #ffecb3;
+      --font-head: 'Rye', serif;
+      --font-body: 'Courier Prime', monospace;
+      --border-style: dashed;
+      --clapper-pattern: repeating-linear-gradient(90deg, #3e2723 0, #3e2723 10px, #5d4037 10px, #5d4037 20px);
+    }
+
+    /* Fantastik (Fantasy) 🧚‍♀️ */
+    body[data-theme="fantasy"] {
+      --bg-body: #240046;
+      --panel-bg: #3c096c;
+      --paper-bg: #fff0f5;
+      --accent: #ff9e00; /* Altın */
+      --text-main: #240046;
+      --text-light: #e0aaff;
+      --font-head: 'Cinzel', serif;
+      --font-body: 'Lato', sans-serif;
+      --border-style: double;
+      --clapper-pattern: radial-gradient(circle, #ff9e00 10%, transparent 10%);
+    }
+
+    /* Animasyon (Animation) ☃️ */
+    body[data-theme="animation"] {
+      --bg-body: #ffeb3b;
+      --panel-bg: #ffffff;
+      --paper-bg: #ffffff;
+      --accent: #ff4081; /* Pembe */
+      --text-main: #333;
+      --text-light: #333;
+      --font-head: 'Bangers', cursive;
+      --font-body: 'Lato', sans-serif;
+      --border-style: solid;
+      --clapper-pattern: repeating-linear-gradient(45deg, #ff4081 0, #ff4081 10px, #fff 10px, #fff 20px);
+    }
+
+    *{ box-sizing:border-box; transition: all 0.3s ease; }
+    
+    body{
+      margin:0; height: 100vh; overflow: hidden;
+      font-family: 'Lato', sans-serif;
+      background-color: var(--bg-body);
+      color: var(--text-light);
+      display: flex; flex-direction: column;
+    }
+
+    .wrap{ 
+      width: min(1200px, 98%); margin: 0 auto; 
+      height: 100%; display: flex; flex-direction: column;
+    }
+
+    /* --- GİRİŞ EKRANI --- */
+    .hero-section{ 
+      height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; 
+      text-align: center;
+    }
+    
+    .clapper-icon {
+      font-size: 80px; margin-bottom: 10px; animation: snap 1s ease-in-out infinite alternate;
+    }
+    @keyframes snap { from { transform: rotate(-5deg); } to { transform: rotate(0deg); } }
+
+    .hero-title{ 
+      font-family: 'Bebas Neue', sans-serif; font-size: clamp(48px, 6vw, 80px); 
+      color: var(--text-light); margin: 0; letter-spacing: 2px;
+      text-shadow: 0 5px 15px rgba(0,0,0,0.5);
+    }
+    .hero-subtitle{ font-size: 18px; opacity: 0.8; margin-top: 10px; }
+
+    .setup-card{
+      background: var(--panel-bg);
+      padding: 40px; border-radius: 12px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+      border: 1px solid rgba(255,255,255,0.1);
+      width: 100%; max-width: 550px; margin-top: 30px;
+      text-align: left;
+    }
+
+    .form-group{ margin-bottom: 20px; }
+    .label{ display: block; font-size: 12px; font-weight: 700; margin-bottom: 5px; text-transform: uppercase; color: var(--accent); letter-spacing: 1px; }
+    
+    select, input, textarea{
+      width: 100%; padding: 14px; border-radius: 6px;
+      background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.1);
+      color: #fff; font-size: 16px; font-family: inherit;
+      outline: none; resize: none;
+    }
+    select:focus, input:focus, textarea:focus{ border-color: var(--accent); background: rgba(0,0,0,0.4); }
+    /* Animasyon temasında input rengi koyu olsun */
+    body[data-theme="animation"] select, body[data-theme="animation"] input { color: #333; background: #eee; }
+
+    .launch-btn{
+      width: 100%; padding: 18px; border-radius: 6px;
+      background: var(--accent); color: white; border: none;
+      font-size: 20px; font-family: 'Bebas Neue', sans-serif; letter-spacing: 1px;
+      cursor: pointer; margin-top: 10px; 
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    }
+    .launch-btn:hover{ transform: scale(1.02); filter: brightness(1.1); }
+
+    /* --- SONUÇ EKRANI (DASHBOARD) --- */
+    .dashboard{ 
+      display: none; height: 100vh; flex-direction: column; 
+      padding: 10px 0 20px 0;
+      animation: fadeUp 0.6s ease-out;
+    }
+    .dashboard.active{ display: flex; }
+    @keyframes fadeUp { from{opacity:0; transform:translateY(30px);} to{opacity:1; transform:translateY(0);} }
+
+    /* KONTROL PANELİ */
+    .control-panel {
+      background: var(--panel-bg);
+      border-radius: 8px; padding: 10px 20px; margin-bottom: 15px;
+      display: flex; justify-content: space-between; align-items: center;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2); flex-shrink: 0;
+      border-bottom: 2px solid var(--accent);
+    }
+
+    .panel-left .back-btn {
+      background: transparent; border: 1px solid rgba(255,255,255,0.3); color: var(--text-light);
+      padding: 6px 14px; border-radius: 4px; font-weight: 700; cursor: pointer; font-size: 13px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .panel-left .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .theme-selector { display: flex; gap: 5px; }
+    .theme-btn {
+      padding: 5px 10px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(0,0,0,0.2); color: var(--text-light); cursor: pointer; font-size: 12px;
+    }
+    .theme-btn:hover { background: rgba(255,255,255,0.1); }
+    .theme-btn.active { background: var(--accent); border-color: var(--accent); color: white; }
+
+    .panel-right { display: flex; gap: 8px; }
+    .action-btn {
+      padding: 8px 16px; border-radius: 4px; font-weight: 700; font-size: 12px; cursor: pointer;
+      display: flex; align-items: center; gap: 5px; border: none; color: white;
+    }
+    .action-btn.word { background: #2b5797; }
+    .action-btn.pdf { background: #d32f2f; }
+
+    /* --- ANA İÇERİK (Split Screen) --- */
+    .preview-container { flex: 1; overflow: hidden; display: flex; justify-content: center; }
+    #exportArea { width: 100%; height: 100%; display: flex; gap: 0; }
+
+    /* SOL: KLAKET / BİLGİ (Sidebar) */
+    .slate-sidebar {
+      width: 300px; background: #111; color: #fff;
+      display: flex; flex-direction: column;
+      border-right: 5px solid #000;
+      flex-shrink: 0;
+    }
+    
+    /* Klaket Üst Desen */
+    .clapper-top {
+      height: 40px; background: var(--clapper-pattern);
+      border-bottom: 5px solid #fff;
+    }
+
+    .slate-content {
+      padding: 30px; flex: 1; display: flex; flex-direction: column;
+    }
+
+    .movie-meta { margin-bottom: 30px; }
+    .meta-label { font-size: 10px; color: #888; text-transform: uppercase; margin-bottom: 2px; }
+    .meta-val { font-family: 'Courier Prime', monospace; font-size: 14px; margin-bottom: 15px; border-bottom: 1px solid #333; padding-bottom: 2px; color: #fff;}
+
+    .logline-box {
+      background: #222; padding: 15px; border-left: 3px solid var(--accent);
+      margin-bottom: 20px;
+    }
+    .logline-title { color: var(--accent); font-size: 12px; font-weight: bold; text-transform: uppercase; margin-bottom: 5px; }
+    .logline-text { font-size: 13px; line-height: 1.4; color: #ccc; font-style: italic; }
+
+    .director-note {
+      margin-top: auto; background: var(--accent); color: white; padding: 15px;
+      transform: rotate(-2deg); box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    }
+    .note-head { font-weight: bold; font-size: 12px; text-transform: uppercase; border-bottom: 1px solid rgba(255,255,255,0.3); padding-bottom: 5px; margin-bottom: 5px; }
+    .note-body { font-family: 'Courier Prime', monospace; font-size: 12px; }
+
+    /* SAĞ: SENARYO (Main Content) */
+    .script-container {
+      flex: 1; background: var(--paper-bg); color: var(--text-main);
+      padding: 40px 60px; overflow-y: auto;
+      font-family: var(--font-body);
+      position: relative;
+    }
+    /* Sci-Fi temasında senaryo kağıdı koyu olsun */
+    body[data-theme="scifi"] .script-container { border-left: 1px solid var(--accent); }
+
+    .script-header { text-align: center; margin-bottom: 40px; padding-bottom: 20px; border-bottom: 2px solid #ccc; }
+    .script-title { font-family: var(--font-head); font-size: 42px; text-transform: uppercase; margin: 0; color: var(--text-main); }
+    .script-emoji { font-size: 40px; margin-top: 10px; display: block; }
+
+    /* Senaryo Formatı */
+    .scene-block { margin-bottom: 30px; }
+    
+    .scene-heading {
+      font-weight: bold; text-transform: uppercase; margin-bottom: 10px;
+      background: rgba(0,0,0,0.05); padding: 5px 10px; border-radius: 4px;
+      display: inline-block; width: 100%; border-left: 5px solid var(--accent);
+    }
+    body[data-theme="scifi"] .scene-heading { color: var(--accent); background: rgba(0, 243, 255, 0.1); }
+
+    .action-line { margin-bottom: 15px; line-height: 1.5; }
+
+    .dialogue-block {
+      width: 70%; margin: 0 auto 15px auto;
+    }
+    .character-name {
+      text-align: center; font-weight: bold; text-transform: uppercase; margin-bottom: 2px;
+    }
+    .dialogue-text { text-align: center; line-height: 1.4; }
+
+    /* Scrollbar */
+    .script-container::-webkit-scrollbar { width: 10px; }
+    .script-container::-webkit-scrollbar-thumb { background-color: #bbb; border-radius: 5px; }
+    .script-container::-webkit-scrollbar-track { background: #e0e0e0; }
+
+    @media (max-width: 850px) {
+      #exportArea { flex-direction: column; overflow-y: auto; }
+      .slate-sidebar { width: 100%; height: auto; border-right: none; border-bottom: 5px solid #000; }
+      .script-container { padding: 20px; overflow-y: visible; height: auto; }
+      .dialogue-block { width: 90%; }
+      .control-panel { flex-wrap: wrap; justify-content: center; }
+    }
+
+    .print-hidden { display: inherit; } 
+  </style>
+</head>
+<body data-theme="classic">
+
+<div class="wrap">
+
+  <section class="hero-section" id="setupStep">
+    <div class="clapper-icon">🎬</div>
+    <h1 class="hero-title">YÖNETMEN OL!</h1>
+    <div class="hero-subtitle">Kendi ders filmini çekmeye hazır mısın?</div>
+
+    <div class="setup-card">
+      <div class="form-group">
+        <label class="label">🎭 Sanat Türü / Film Türü</label>
+        <input type="text" id="scenarioType" placeholder="Örn: Kısa Film, Reklam Filmi, Tiyatro..." value="Kısa Film">
+      </div>
+
+      <div class="form-group">
+        <label class="label">🎓 Sınıf & Ders</label>
+        <div style="display:flex; gap:10px;">
+          <select id="grade"><option>5. Sınıf</option><option>6. Sınıf</option><option selected>7. Sınıf</option><option>8. Sınıf</option></select>
+          <select id="lesson"><option>Matematik</option><option>Türkçe</option><option>Fen Bilimleri</option></select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="label">📝 Konu</label>
+        <input type="text" id="unit" placeholder="Örn: Geometrik Şekiller" value="GEOMETRİK ŞEKİLLER">
+      </div>
+
+      <button class="launch-btn" id="generateBtn">
+        MOTOR! 🎥
+      </button>
+    </div>
+  </section>
+
+  <section class="dashboard" id="resultStep">
+    
+    <div class="control-panel">
+      <div class="panel-left">
+        <button class="back-btn" id="newBtn">⬅ Yeni Çekim</button>
+      </div>
+      <div class="theme-selector">
+        <button class="theme-btn active" onclick="setTheme('classic')">🎬 Klasik</button>
+        <button class="theme-btn" onclick="setTheme('scifi')">🚀 Bilim Kurgu</button>
+        <button class="theme-btn" onclick="setTheme('adventure')">🤠 Macera</button>
+        <button class="theme-btn" onclick="setTheme('fantasy')">🧚‍♀️ Fantastik</button>
+        <button class="theme-btn" onclick="setTheme('animation')">☃️ Animasyon</button>
+      </div>
+      <div class="panel-right">
+        <button class="action-btn word" id="dlWord">Word</button>
+        <button class="action-btn pdf" id="dlPdf">PDF</button>
+      </div>
+    </div>
+
+    <div class="preview-container">
+      <div id="exportArea">
+        
+        <div class="slate-sidebar">
+          <div class="clapper-top"></div>
+          <div class="slate-content">
+            <h2 style="font-family:'Bebas Neue'; font-size:32px; margin:0 0 20px 0; color:#fff;">PRODÜKSİYON</h2>
+            
+            <div class="movie-meta">
+              <div class="meta-label">TÜR</div>
+              <div class="meta-val" id="metaType">SİNEMA</div>
+              
+              <div class="meta-label">DERS / ÜNİTE</div>
+              <div class="meta-val" id="metaLesson">MATEMATİK</div>
+              
+              <div class="meta-label">SINIF</div>
+              <div class="meta-val" id="metaGrade">7. SINIF</div>
+            </div>
+
+            <div class="logline-box">
+              <div class="logline-title">LOGLINE (ÖZET)</div>
+              <div class="logline-text" id="loglineText">
+                Yükleniyor...
+              </div>
+            </div>
+
+            <div class="director-note">
+              <div class="note-head">YÖNETMEN NOTU 📢</div>
+              <div class="note-body" id="directorNote">
+                Yükleniyor...
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="script-container">
+          <div class="script-header">
+            <h1 class="script-title" id="pageTitle">BAŞLIK</h1>
+            <span class="script-emoji" id="headerEmoji">🎬</span>
+          </div>
+
+          <div id="scriptContent">
+            </div>
+          
+          <div style="text-align:center; margin-top:50px; font-size:12px; opacity:0.5;">
+            [ SON ]
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </section>
+
+</div>
+
+<script>
+  // --- AI VERİSİ ---
+  const DATA = {
+    "meta": {
+      "tool": "Yonetmen Ol",
+      "grade_level": "7",
+      "lesson": "Matematik",
+      "unit": "GEOMETRİK ŞEKİLLER",
+      "scenario": "Sinema"
+    },
+    "title": {
+      "text": "Şekillerin Gizemi",
+      "emoji": "🎬"
+    },
+    "scenario": {
+      "type": "Sinema",
+      "logline": "Bir grup öğrenci, matematik dersi geometrik şekiller ünitesini anlatan kısa bir film çekerek öğrendiklerini keşfeder.",
+      "scenes": [
+        {
+          "scene_no": 1,
+          "mekan": "SINIF - GÜNDÜZ",
+          "aksiyon": "Öğrenciler geometrik şekilleri tartışır ve üçgenin türlerini öğrenir. Sınıfta hafif bir uğultu vardır.",
+          "dialogues": [
+            { "character": "MERVE", "text": "Üçgen türleri nelermiş? Eşkenar, ikizkenar ve çeşitkenar diyor öğretmen." },
+            { "character": "ALİ", "text": "(Tahtaya bakarak)\nDemek ki üç kenarı da eşitse eşkenar oluyor." },
+            { "character": "ÖĞRETMEN", "text": "Doğru, ayrıca açılarına göre de sınıflandırılır, mesela dik açı üçgeni gibi." }
+          ]
+        },
+        {
+          "scene_no": 2,
+          "mekan": "OKUL BAHÇESİ - GÜNDÜZ",
+          "aksiyon": "Öğrenciler yerde tebeşirle kocaman şekiller çizer. Kamera yukarıdan (High Angle) çekim yapar.",
+          "dialogues": [
+            { "character": "DENİZ", "text": "Kare ve dikdörtgenin alanı nasıl hesaplanır hatırlıyor musunuz?" },
+            { "character": "CAN", "text": "Karede bir kenar uzunluğunu kendisiyle çarparız." },
+            { "character": "MERVE", "text": "Dikdörtgenin alanı ise uzun kenar çarpı kısa kenar." }
+          ]
+        },
+        {
+          "scene_no": 3,
+          "mekan": "SINIF - SUNUM GÜNÜ",
+          "aksiyon": "Öğrenciler çekilen kısa filmi sınıfa izletir. Işıklar kapalıdır, herkes perdeye odaklanmıştır.",
+          "dialogues": [
+            { "character": "ALİ", "text": "Filmde şekillerin özelliklerini gösterdik." },
+            { "character": "DENİZ", "text": "Mesela üçgen türlerini ve alan formüllerini anlattık." },
+            { "character": "ÖĞRETMEN", "text": "(Alkışlayarak)\nHarika iş çıkardınız, matematik ve geometrik şekilleri çok iyi yansıtmışsınız." }
+          ]
+        }
+      ],
+      "yonetmen_notu": "Doğal ışık kullanarak ve close-up çekimlerle sahnelerdeki matematik + geometrik şekil detayları vurgulansın."
+    }
+  };
+
+  const setupStep = document.getElementById('setupStep');
+  const resultStep = document.getElementById('resultStep');
+  const generateBtn = document.getElementById('generateBtn');
+  const newBtn = document.getElementById('newBtn');
+
+  function setTheme(themeName) {
+    document.body.setAttribute('data-theme', themeName);
+    document.querySelectorAll('.theme-btn').forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
+  }
+
+  // --- RENDER FUNCTION ---
+  function renderScript() {
+    // 1. Sidebar Info
+    const typeInput = document.getElementById('scenarioType').value || DATA.scenario.type;
+    document.getElementById('metaType').innerText = typeInput.toUpperCase();
+    document.getElementById('metaLesson').innerText = `${DATA.meta.lesson} / ${DATA.meta.unit}`.toUpperCase();
+    document.getElementById('metaGrade').innerText = DATA.meta.grade_level + ". SINIF";
+    document.getElementById('loglineText').innerText = DATA.scenario.logline;
+    document.getElementById('directorNote').innerText = DATA.scenario.yonetmen_notu;
+
+    // 2. Header
+    document.getElementById('pageTitle').innerText = DATA.title.text;
+    document.getElementById('headerEmoji').innerText = DATA.title.emoji;
+
+    // 3. Loop Scenes & Dialogues
+    const container = document.getElementById('scriptContent');
+    container.innerHTML = ''; // Clear
+
+    DATA.scenario.scenes.forEach(scene => {
+      // Scene Heading
+      const sceneDiv = document.createElement('div');
+      sceneDiv.className = 'scene-block';
+      
+      const heading = document.createElement('div');
+      heading.className = 'scene-heading';
+      heading.innerText = `${scene.scene_no}. ${scene.mekan.toUpperCase()}`;
+      sceneDiv.appendChild(heading);
+
+      // Action
+      const action = document.createElement('div');
+      action.className = 'action-line';
+      action.innerText = scene.aksiyon;
+      sceneDiv.appendChild(action);
+
+      // Dialogues
+      scene.dialogues.forEach(dia => {
+        const diaBlock = document.createElement('div');
+        diaBlock.className = 'dialogue-block';
+        
+        const char = document.createElement('div');
+        char.className = 'character-name';
+        char.innerText = dia.character.toUpperCase();
+        
+        const text = document.createElement('div');
+        text.className = 'dialogue-text';
+        text.innerText = dia.text;
+
+        diaBlock.appendChild(char);
+        diaBlock.appendChild(text);
+        sceneDiv.appendChild(diaBlock);
+      });
+
+      container.appendChild(sceneDiv);
+    });
+  }
+
+  generateBtn.addEventListener('click', () => {
+    // Input check (Demo)
+    const l = document.getElementById('lesson').value;
+    const u = document.getElementById('unit').value;
+    if(!l || !u){ alert("Lütfen bilgileri doldur Yönetmenim!"); return; }
+
+    renderScript();
+
+    setupStep.style.display = 'none';
+    resultStep.classList.add('active');
+    
+    confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 }, colors: ['#000', '#fff', '#e50914'] });
+  });
+
+  newBtn.addEventListener('click', () => {
+    resultStep.classList.remove('active');
+    setupStep.style.display = 'flex';
+  });
+
+  // --- PDF ---
+  document.getElementById('dlPdf').addEventListener('click', function() {
+    const element = document.getElementById('exportArea');
+    const btn = this;
+    btn.innerText = '⏳';
+
+    const bgColor = getComputedStyle(document.body).getPropertyValue('--bg-body');
+
+    const opt = {
+      margin: 0, // Split screen olduğu için margin 0 daha iyi
+      filename: 'Senaryo.pdf',
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2, useCORS: true, backgroundColor: bgColor },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
+    };
+
+    html2pdf().set(opt).from(element).save().then(() => btn.innerText = 'PDF');
+  });
+
+  // --- WORD (Kapatma Etiketsiz) ---
+  document.getElementById('dlWord').addEventListener('click', function() {
+    const style = getComputedStyle(document.body);
+    const textMain = style.getPropertyValue('--text-main');
+    const paperBg = style.getPropertyValue('--paper-bg').replace('rgba','rgb').replace(/,\s*[\d\.]+\)$/, ')');
+
+    const header = `
+      <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+      <head><meta charset='utf-8'><title>Senaryo</title>
+      <style>
+        body { font-family: 'Courier New', Courier, monospace; color: ${textMain}; background: ${paperBg}; padding: 20px; }
+        .scene-heading { font-weight: bold; text-transform: uppercase; margin-top: 20px; margin-bottom: 10px; text-decoration: underline; }
+        .action-line { margin-bottom: 15px; }
+        .dialogue-block { margin: 0 auto 15px auto; width: 60%; }
+        .character-name { text-align: center; font-weight: bold; margin-bottom: 2px; }
+        .dialogue-text { text-align: center; }
+        .logline-box { border: 1px solid #000; padding: 10px; margin-bottom: 20px; background: #eee; }
+        .print-hidden { display: none; }
+      </style>
+      </head><body>
+    `;
+
+    const content = document.getElementById("scriptContent").innerHTML; // Sadece senaryoyu alalım Word için daha temiz olur
+    const metaInfo = `<div class='logline-box'><b>LOGLINE:</b> ${document.getElementById('loglineText').innerText}</div><hr>`;
+    
+    const footer = ""; 
+
+    const blob = new Blob(['\ufeff', header + metaInfo + content + footer], { type: 'application/msword' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'Senaryo.doc';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  });
+
+</script>
+</body>
+</html>
